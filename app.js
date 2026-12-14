@@ -1,4 +1,5 @@
 import {buildFont} from './font.js';
+import {initParallel} from './parallel.js';
 const V='a ă â e ê i y o ô ơ u ư ay iê uâ uô ươ'.split(' ');
 const C='b c k q d r đ g h l m n p s x t v ch gi ng nh ph th tr kh'.split(' ');
 const V2='e ô ươ ă i/y ư iê o u a â uô ơ ê ia/ya ưa'.split(' ');
@@ -45,11 +46,11 @@ function render(){
  $('finals').innerHTML=F2.map((l,i)=>{const r=rows.find(x=>x.cp===0xe240+i);return '<div class="tile"><b>'+l+'</b>'+cell(r)+'<small>'+r.style+'</small></div>'}).join('');
  search();renderSelection();
 }
-function search(){const q=$('query').value.trim().normalize('NFC').toLowerCase(),g=$('filter').value;const hits=rows.filter(r=>(g==='all'||r.group===g)&&(!q||[r.label,r.style,hex(r),r.cp.toString(16)].some(s=>s.toLowerCase().includes(q))));$('results').innerHTML=hits.map(r=>'<div class="tile"><b>'+r.label+'</b>'+cell(r)+'<small>'+r.style+'</small></div>').join('')||'<p>Không tìm thấy glyph.</p>';$('count').textContent=hits.length+' / '+rows.length+' mẫu'}
+function search(){const q=$('query').value.trim().normalize('NFC').toLowerCase(),g=$('filter').value;const hits=rows.filter(r=>(g==='all'||r.group===g)&&(!q||[r.label,r.style,hex(r),r.cp.toString(16),String.fromCodePoint(r.cp)].some(s=>s.toLowerCase().includes(q))));$('results').innerHTML=hits.map(r=>'<div class="tile"><b>'+r.label+'</b>'+cell(r)+'<small>'+r.style+'</small></div>').join('')||'<p>Không tìm thấy glyph.</p>';$('count').textContent=hits.length+' / '+rows.length+' mẫu'}
 function renderSelection(){$('selected').innerHTML=selected.map(r=>'<div class="tile"><b>'+r.label+'</b>'+icon(r)+'<small>'+hex(r)+'</small></div>').join('')||'<p>Chọn ký tự trong bảng để tạo chuỗi.</p>';$('pua').value=selected.map(r=>String.fromCodePoint(r.cp)).join('');$('ids').textContent=selected.map(hex).join(' ')}
 function download(name,blob){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 async function init(){
- try{rows=await unpack(embedded);$('total').textContent=rows.length;render();$('status').textContent='SVG · '+rows.length+' glyph đã nạp';}
+ try{rows=await unpack(embedded);initParallel(rows);$('total').textContent=rows.length;render();$('status').textContent='SVG · '+rows.length+' glyph đã nạp';}
  catch(e){$('status').textContent='Lỗi dữ liệu: '+e.message;return}
  try{const bytes=buildFont(rows);const face=await new FontFace('VietCoAtlas',bytes).load();document.fonts.add(face);fontReady=true;$('status').textContent='Font VietCoAtlas · '+rows.length+' glyph đã nạp';render()}
  catch(e){$('status').textContent='Font chưa nạp; đang dùng SVG dự phòng ('+e.message+')'}

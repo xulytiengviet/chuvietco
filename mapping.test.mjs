@@ -1,0 +1,7 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';import './cvnss-converter.js';import {registry,unpack} from './app.js';import {glyphParts,mapText} from './mapping.js';
+const api=globalThis.CVNSSConverter,rows=registry();
+test('original converter',()=>{assert.equal(api.selfTest().ok,true);assert.equal(api.selfTest().tests,23);assert.equal(api.audit().ambiguityGroups,56);});
+test('three-way lookup and separators',()=>{const input='Tôi yêu tiếng Việt!\n123  ';const t=mapText(input,'cqn',api,rows);assert.equal(t.map(x=>x.cqn).join(''),input);assert.equal(t.map(x=>x.cvss).join(''),'Toiy iwy tizb Vidf!\n123  ');assert.ok(t.filter(x=>x.kind==='word').every(x=>x.glyph.parts.length>0));});
+test('reverse and candidates',()=>{const t=mapText('toiy iwy vidf','cvss',api,rows);assert.equal(t.map(x=>x.cqn).join(''),'tôi yêu việt');const x=mapText('jil','cvss',api,rows)[0];assert.ok(x.candidates.length>1);assert.equal(mapText('jil','cvss',api,rows,{0:x.candidates[1]})[0].cqn,x.candidates[1]);});
+test('glyph ids, unknown, tone and NFC',()=>{for(const w of ['tôi','yêu','tiếng','Việt','cưng','quốc','chào','nghĩ','a\u0301','xyz']){const t=glyphParts(w,rows);assert.ok(t.parts.every(p=>p.cp===null||rows.some(r=>r.cp===p.cp)));}assert.equal(glyphParts('a\u0301',rows).tone,'sắc');assert.equal(glyphParts('zzz',rows).status,'unmapped');});
+test('actual atlas parses',async()=>{const x=await unpack(await readFile(new URL('./glyph-data.txt',import.meta.url),'utf8'));assert.equal(x.length,156);});

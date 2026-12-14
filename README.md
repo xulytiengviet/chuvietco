@@ -1,4 +1,4 @@
-# Chữ Việt Cổ — Glyph Atlas v0.1
+# Chữ Việt Cổ — Glyph Atlas v0.2
 
 Bản số hóa nghiên cứu từ ảnh do người dùng cung cấp. Không tuyên bố xác thực lịch sử hay Unicode chính thức.
 
@@ -15,3 +15,11 @@ Bản số hóa nghiên cứu từ ảnh do người dùng cung cấp. Không tu
 
 ## Kiểm tra
 `node --test test.mjs` (Node 22+). Chưa phải bộ chuyển tự tự động, chưa có quy tắc thanh điệu toàn diện, không có kiểm tra từ vựng hay cam kết ánh xạ CVNSS4.0 1:1. Không sao chép hình gốc vào repo do chưa xác minh quyền phổ biến. Các mẫu số hóa là bản thảo nghiên cứu; xác minh quyền sử dụng trước khi tái phân phối. 
+
+## Tra cứu song song v0.2
+
+- Nhập Quốc ngữ hoặc CVNSS4.0, cập nhật 3 cột và bảng theo âm tiết.
+- `cvnss-converter.js`: nguyên bản tệp 5.0.0-audit-safe, Git blob SHA 1d9d336bf19d8aa59807761cf02f99f35718748e.
+- `mapping.js`: phân tách âm đầu, nguyên âm, khóa đuôi, thanh; chỉ dùng glyph atlas; ghép thành phần, chưa định hình cổ xác thực. Dấu thanh hiển thị bằng nhãn. gh/ngh và yê dùng ánh xạ giả định có ghi chú.
+- `parallel.js`: UI ba cột, ứng viên CVSS, xuất JSON bảo toàn đầu vào và mã glyph, lựa chọn bút lông. Không đảo PUA thuần thành câu Quốc ngữ do thiếu quy tắc.
+- Không xác nhận tính hợp lệ từ điển chỉ dựa vào mã vần. Chạy `npm test` để kiểm tra atlas và ánh xạ.
